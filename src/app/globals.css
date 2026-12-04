@@ -1,0 +1,358 @@
+@import "tailwindcss";
+
+/*
+ * Дизайн-токены. Все цвета интерфейса берутся из этих переменных,
+ * поэтому светлая и тёмная темы переключаются без классов dark:.
+ * Зелёный и красный используются только для обратной связи по ответам.
+ */
+:root {
+  color-scheme: light;
+  --paper: #f3f7f6;
+  --surface: #fbfdfc;
+  --surface-2: #e9f1ef;
+  --ink: #10262b;
+  --ink-2: #48606a;
+  --ink-3: #5e737b;
+  --line: #d5e2df;
+  --line-strong: #b3c7c3;
+  --accent: #0b5d63;
+  --accent-hover: #084a4f;
+  --accent-ink: #ffffff;
+  --accent-soft: #e1f0ee;
+  --mint: #cfebdd;
+  --info: #3e6a8a;
+  --info-soft: #e5edf4;
+  --ok: #18733f;
+  --ok-strong: #1f8a4c;
+  --ok-soft: #e2f4e9;
+  --ok-line: #8ccba6;
+  --bad: #b42318;
+  --bad-soft: #fbe7e5;
+  --bad-line: #eba39b;
+  --warn: #8f5400;
+  --warn-soft: #fdf1dc;
+  --warn-line: #e3bf80;
+  --figure-paper: #fbfdfc;
+  --shadow-color: 191deg 30% 25%;
+  --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.07);
+  --shadow-md: 0 1px 2px hsl(var(--shadow-color) / 0.06),
+    0 6px 20px -6px hsl(var(--shadow-color) / 0.14);
+}
+
+/* Тёмная тема: выбрана вручную… */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0c1a1c;
+  --surface: #12242a;
+  --surface-2: #183039;
+  --ink: #e2eeec;
+  --ink-2: #9bb2b3;
+  --ink-3: #8aa1a3;
+  --line: #24393e;
+  --line-strong: #345057;
+  --accent: #57bdb3;
+  --accent-hover: #74cdc4;
+  --accent-ink: #082024;
+  --accent-soft: #163a3b;
+  --mint: #1d4237;
+  --info: #8eb4d6;
+  --info-soft: #1a2f40;
+  --ok: #5fcf95;
+  --ok-strong: #4cc38a;
+  --ok-soft: #133427;
+  --ok-line: #2f6f4d;
+  --bad: #f38b82;
+  --bad-soft: #3a1b1a;
+  --bad-line: #7d3a35;
+  --warn: #e3b15c;
+  --warn-soft: #34290f;
+  --warn-line: #6f5524;
+  --figure-paper: #f3f7f6;
+  --shadow-color: 190deg 60% 2%;
+  --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.4);
+  --shadow-md: 0 1px 2px hsl(var(--shadow-color) / 0.3),
+    0 8px 24px -8px hsl(var(--shadow-color) / 0.6);
+}
+
+/* …или по настройке системы, если тема не выбрана вручную */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0c1a1c;
+    --surface: #12242a;
+    --surface-2: #183039;
+    --ink: #e2eeec;
+    --ink-2: #9bb2b3;
+    --ink-3: #8aa1a3;
+    --line: #24393e;
+    --line-strong: #345057;
+    --accent: #57bdb3;
+    --accent-hover: #74cdc4;
+    --accent-ink: #082024;
+    --accent-soft: #163a3b;
+    --mint: #1d4237;
+    --info: #8eb4d6;
+    --info-soft: #1a2f40;
+    --ok: #5fcf95;
+    --ok-strong: #4cc38a;
+    --ok-soft: #133427;
+    --ok-line: #2f6f4d;
+    --bad: #f38b82;
+    --bad-soft: #3a1b1a;
+    --bad-line: #7d3a35;
+    --warn: #e3b15c;
+    --warn-soft: #34290f;
+    --warn-line: #6f5524;
+    --figure-paper: #f3f7f6;
+    --shadow-color: 190deg 60% 2%;
+    --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.4);
+    --shadow-md: 0 1px 2px hsl(var(--shadow-color) / 0.3),
+      0 8px 24px -8px hsl(var(--shadow-color) / 0.6);
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-mint: var(--mint);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-ok: var(--ok);
+  --color-ok-strong: var(--ok-strong);
+  --color-ok-soft: var(--ok-soft);
+  --color-ok-line: var(--ok-line);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-bad-line: var(--bad-line);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-line: var(--warn-line);
+  --color-figure-paper: var(--figure-paper);
+
+  --font-sans: var(--font-onest), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, Arial, sans-serif;
+
+  /* Радиусы: контейнеры 14px, варианты ответа 12px, кнопки и поля 10px */
+  --radius-card: 14px;
+  --radius-option: 12px;
+  --radius-control: 10px;
+
+  --shadow-card: var(--shadow-md);
+  --shadow-soft: var(--shadow-sm);
+
+  --animate-rise: rise 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-pop: pop 420ms cubic-bezier(0.3, 0.7, 0.3, 1);
+  --animate-draw: draw 360ms 120ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  --animate-sheet: sheet 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.012);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 30;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes sheet {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "kern", "liga", "calt";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--mint);
+    color: var(--ink);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  sub,
+  sup {
+    font-size: 0.72em;
+    line-height: 0;
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.625rem 1rem;
+    border-radius: var(--radius-control);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+  .skip-link:focus {
+    top: 0.75rem;
+  }
+
+  /* Текст конспектов, сгенерированный из Markdown */
+  .prose-notes {
+    color: var(--ink);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+  .prose-notes > * + * {
+    margin-top: 0.9em;
+  }
+  .prose-notes h3 {
+    margin-top: 1.6em;
+    font-size: 1.125rem;
+    font-weight: 650;
+    line-height: 1.35;
+  }
+  .prose-notes strong {
+    font-weight: 650;
+    color: var(--ink);
+  }
+  .prose-notes ul,
+  .prose-notes ol {
+    padding-left: 1.25rem;
+  }
+  .prose-notes ul {
+    list-style: disc;
+  }
+  .prose-notes ol {
+    list-style: decimal;
+  }
+  .prose-notes li + li {
+    margin-top: 0.3em;
+  }
+  .prose-notes li::marker {
+    color: var(--ink-3);
+  }
+  .prose-notes a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .prose-notes .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+  .prose-notes table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .prose-notes th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--surface-2);
+    white-space: nowrap;
+  }
+  .prose-notes th,
+  .prose-notes td {
+    padding: 0.6rem 0.85rem;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line);
+  }
+  .prose-notes tr:last-child td {
+    border-bottom: 0;
+  }
+  .prose-notes td:first-child {
+    font-weight: 550;
+  }
+  .prose-notes code {
+    font-size: 0.92em;
+    padding: 0.1em 0.35em;
+    border-radius: 6px;
+    background: var(--surface-2);
+  }
+  .prose-notes blockquote {
+    border-left: 3px solid var(--line-strong);
+    padding-left: 1rem;
+    color: var(--ink-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
