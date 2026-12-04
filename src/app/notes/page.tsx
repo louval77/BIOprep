@@ -5,6 +5,7 @@ import { TopicProgress } from "@/components/notes/topic-progress";
 import { topicRangeById } from "@/content/questions";
 import { getQuestionMeta } from "@/content/questions/meta";
 import { topics } from "@/content/topics";
+import { countLabel, QUESTION_FORMS, TOPIC_FORMS } from "@/lib/plural";
 
 export const metadata: Metadata = { title: "Конспекты" };
 
@@ -17,7 +18,7 @@ export default function NotesIndexPage() {
           Конспекты
         </h1>
         <p className="mt-3 text-lg leading-relaxed text-ink-2">
-          {topics.length} тем в порядке школьного курса. В каждой теме: определения, таблицы для
+          {countLabel(topics.length, TOPIC_FORMS)} в порядке школьного курса. В каждой теме: определения, таблицы для
           сравнения, схемы, факты, которые часто спрашивают, и типичные ошибки.
         </p>
         <div className="mt-6">
@@ -46,7 +47,7 @@ export default function NotesIndexPage() {
                 </div>
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pl-12">
                   <span className="text-sm tabular-nums text-ink-3">
-                    {range.count} вопросов, № {range.first}–{range.last}
+                    {countLabel(range.count, QUESTION_FORMS)}, № {range.first}–{range.last}
                   </span>
                   <div className="relative z-10 min-w-36">
                     <TopicProgress topic={topic.id} meta={meta} variant="bar" />

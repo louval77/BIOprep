@@ -33,6 +33,7 @@ import {
   tallyByTopic,
   type TopicTally,
 } from "@/lib/stats";
+import { ANSWER_FORMS, countLabel, plural, QUESTION_FORMS } from "@/lib/plural";
 
 export function ProgressView() {
   return (
@@ -154,7 +155,7 @@ function ProgressInner() {
         <h2 id="topics-title" className="text-xl font-semibold tracking-[-0.01em] text-ink">
           По темам
         </h2>
-        <div className="mt-4 overflow-x-auto rounded-card border border-line bg-surface">
+        <div className="relative mt-4 overflow-x-auto rounded-card border border-line bg-surface">
           <table className="w-full min-w-[40rem] text-left text-[0.9375rem]">
             <thead className="border-b border-line bg-surface-2 text-sm text-ink-2">
               <tr>
@@ -324,7 +325,8 @@ function RankList({
               <span className="min-w-0">
                 <span className="block truncate text-ink">{topic.short}</span>
                 <span className="text-sm tabular-nums text-ink-2">
-                  {formatPercent(t.accuracy)} верно из {t.answered} ответов
+                  {formatPercent(t.accuracy)} верно из {t.answered}{" "}
+                  {plural(t.answered, ["ответа", "ответов", "ответов"])}
                 </span>
               </span>
               <Link
@@ -371,7 +373,7 @@ function DataSection({
     setMessage(
       count === null
         ? "Не удалось прочитать файл: выберите файл, сохранённый кнопкой «Сохранить в файл»."
-        : `Прогресс загружен: ${count} ответов.`,
+        : `Прогресс загружен: ${countLabel(count, ANSWER_FORMS)}.`,
     );
   }
 
@@ -466,7 +468,7 @@ function ConfirmDialog({
       <p id="confirm-text" className="mt-2 text-ink-2">
         {confirm?.kind === "all"
           ? "Будут удалены все ответы и место, где вы остановились. Отменить это нельзя. Если нужно, сначала сохраните прогресс в файл."
-          : `Ответы на ${count} вопросов темы «${topicTitle}» будут удалены. Остальные темы не изменятся.`}
+          : `Ответы на ${countLabel(count, QUESTION_FORMS)} темы «${topicTitle}» будут удалены. Остальные темы не изменятся.`}
       </p>
       <div className="mt-6 flex flex-wrap justify-end gap-2.5">
         <button type="button" onClick={onCancel} className={buttonClass("secondary")} autoFocus>

@@ -51,7 +51,7 @@ export function GrowthCurves() {
         <text x={x(J_END) + 8} y={y(N_MAX) + 14} fontSize="14" fontWeight="600" fill="var(--info)">
           J-кривая
         </text>
-        <text x={x(T_MAX) - 2} y={y(K) + 22} textAnchor="end" fontSize="14" fontWeight="600" fill="var(--accent)">
+        <text x={x(T_MAX) - 2} y={y(K) + 46} textAnchor="end" fontSize="14" fontWeight="600" fill="var(--accent)">
           S-кривая
         </text>
         <text x={x(1.2)} y={y(logistic(1.2)) - 12} textAnchor="middle" fontSize="12" fill="var(--ink-2)">

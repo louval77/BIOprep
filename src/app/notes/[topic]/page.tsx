@@ -12,6 +12,7 @@ import { topicRangeById } from "@/content/questions";
 import { getQuestionMeta } from "@/content/questions/meta";
 import { topicById, topics } from "@/content/topics";
 import { TOPIC_IDS, type TopicId } from "@/content/types";
+import { countLabel, QUESTION_FORMS } from "@/lib/plural";
 
 interface Props {
   params: Promise<{ topic: string }>;
@@ -24,6 +25,13 @@ function isTopicId(value: string): value is TopicId {
 export function generateStaticParams() {
   return TOPIC_IDS.map((topic) => ({ topic }));
 }
+
+/**
+ * Страница целиком статическая. Для адреса с неизвестной темой Next.js
+ * сначала дорендеривает страницу и только потом отвечает, поэтому notFound()
+ * успевает выставить код 404 (иначе первый ответ ушёл бы со статусом 200).
+ */
+export const ensureStatic = "navigation";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { topic } = await params;
@@ -48,7 +56,7 @@ export default async function TopicNotesPage({ params }: Props) {
       <aside aria-label="Темы конспектов" className="hidden lg:block">
         <div className="sticky top-20 flex max-h-[calc(100dvh-6rem)] flex-col gap-4">
           <NotesSearch compact />
-          <nav aria-label="Все темы" className="-mx-2 overflow-y-auto pb-6">
+          <nav aria-label="Все темы" className="relative -mx-2 overflow-y-auto pb-6">
             <ol className="flex flex-col gap-0.5">
               {topics.map((t, i) => {
                 const current = t.id === topicId;
@@ -63,7 +71,9 @@ export default async function TopicNotesPage({ params }: Props) {
                           : "text-ink-2 hover:bg-surface-2 hover:text-ink"
                       }`}
                     >
-                      <span className="w-5 shrink-0 text-right tabular-nums opacity-70">{i + 1}</span>
+                      <span aria-hidden className={`w-5 shrink-0 text-right tabular-nums ${current ? "" : "text-ink-3"}`}>
+                        {i + 1}
+                      </span>
                       <span>{t.short}</span>
                     </Link>
                   </li>
@@ -93,7 +103,7 @@ export default async function TopicNotesPage({ params }: Props) {
         <div className="mt-6 flex flex-col gap-4 rounded-card border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div>
             <p className="font-medium text-ink">
-              {range.count} вопросов по теме, № {range.first}–{range.last}
+              {countLabel(range.count, QUESTION_FORMS)} по теме, № {range.first}–{range.last}
             </p>
             <div className="mt-1">
               <TopicProgress topic={topicId} meta={meta} />
@@ -142,7 +152,7 @@ export default async function TopicNotesPage({ params }: Props) {
 
         <div className="mt-14 rounded-card border border-line bg-surface p-5 sm:flex sm:items-center sm:justify-between sm:p-6">
           <p className="text-ink">
-            Проверьте себя: {range.count} вопросов по теме «{topic.short}».
+            Проверьте себя: {countLabel(range.count, QUESTION_FORMS)} по теме «{topic.short}».
           </p>
           <Link href={`/practice?topic=${topicId}`} className={buttonClass("primary", "md", "mt-4 sm:mt-0")}>
             Практиковать тему

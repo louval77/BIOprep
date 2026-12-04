@@ -11,7 +11,7 @@ export function DiagramFrame({
 }) {
   return (
     <figure>
-      <div className="overflow-x-auto rounded-card border border-line bg-surface p-3 text-ink sm:p-5">
+      <div className="relative overflow-x-auto rounded-card border border-line bg-surface p-3 text-ink sm:p-5">
         {children}
         {legend}
       </div>

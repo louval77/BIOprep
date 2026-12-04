@@ -158,10 +158,11 @@ function PlateMap({
             <li key={row.id}>
               <Link
                 href={`/practice?topic=${row.id}`}
-                aria-label={`${row.title}, вопросы ${row.first}–${row.last}: отвечено ${t.answered} из ${t.total}, ошибок ${t.incorrect}. Открыть в практике`}
                 className="grid grid-cols-[1.75rem_1fr] gap-x-3 gap-y-2 px-4 py-3.5 transition-colors hover:bg-surface-2 sm:grid-cols-[1.75rem_minmax(12rem,16rem)_1fr_auto] sm:items-center sm:px-5"
               >
-                <span className="text-sm tabular-nums text-ink-3">{i + 1}</span>
+                <span aria-hidden className="text-sm tabular-nums text-ink-3">
+                  {i + 1}
+                </span>
                 <span className="min-w-0">
                   <span className="block truncate font-medium text-ink">{row.short}</span>
                   <span className="block text-sm tabular-nums text-ink-3">
@@ -174,7 +175,13 @@ function PlateMap({
                   ))}
                 </span>
                 <span className="col-start-2 text-sm tabular-nums text-ink-2 sm:col-start-4 sm:text-right">
-                  {t.answered}/{t.total}
+                  <span aria-hidden>
+                    {t.answered}/{t.total}
+                  </span>
+                  <span className="sr-only">
+                    , отвечено {t.answered} из {t.total}
+                    {t.incorrect > 0 ? `, ошибок ${t.incorrect}` : ""}
+                  </span>
                 </span>
               </Link>
             </li>

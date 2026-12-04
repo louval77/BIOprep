@@ -106,7 +106,7 @@ export function NotesSearch({
               Ничего не найдено. Попробуйте другое слово или его начало, например «митоз» или «фотосинт».
             </p>
           ) : (
-            <ul className="max-h-[60vh] divide-y divide-line overflow-y-auto">
+            <ul className="relative max-h-[60vh] divide-y divide-line overflow-y-auto">
               {results.map(({ entry, snippet }) => (
                 <li key={`${entry.topic}-${entry.sub}`}>
                   <Link

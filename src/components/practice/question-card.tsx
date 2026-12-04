@@ -23,6 +23,7 @@ import { topicById } from "@/content/topics";
 import { LETTERS, type IssueKind, type Question } from "@/content/types";
 import { Inline } from "@/lib/inline";
 import { recordAnswer, type AnswerRecord } from "@/lib/progress";
+import { lowerFirst } from "@/lib/text";
 
 const ISSUE_LABELS: Record<IssueKind, string> = {
   error: "Ошибка в исходном вопросе",
@@ -158,7 +159,7 @@ export function QuestionCard({
   return (
     <article
       aria-labelledby={`q-${q.id}-title`}
-      className="rounded-card border border-line bg-surface shadow-soft"
+      className="rounded-card border border-line bg-surface shadow-soft [overflow-wrap:anywhere]"
     >
       <header className="border-b border-line px-5 pb-4 pt-5 sm:px-7 sm:pt-6">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -179,7 +180,7 @@ export function QuestionCard({
           <Link href={`/notes/${q.topic}`} className="font-medium text-ink underline-offset-4 hover:underline">
             {topic.title}
           </Link>
-          {sub ? <span className="text-ink-2">: {sub.title.toLowerCase()}</span> : null}
+          {sub ? <span className="text-ink-2">: {lowerFirst(sub.title)}</span> : null}
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <SourceBadge q={q} />
@@ -190,7 +191,7 @@ export function QuestionCard({
       </header>
 
       <div className="px-5 py-5 sm:px-7 sm:py-6">
-        <div className="text-[1.125rem] leading-[1.6] text-ink">
+        <div className="text-[1.125rem] leading-[1.6] text-ink hyphens-auto">
           <p>
             <Inline text={q.q} />
           </p>
@@ -229,9 +230,9 @@ export function QuestionCard({
         ) : null}
 
         <form ref={formRef} onSubmit={submit} className="mt-6">
-          <fieldset disabled={answered}>
+          <fieldset disabled={answered} className="min-w-0">
             <legend className="sr-only">Варианты ответа</legend>
-            <div className={`grid gap-2.5 ${q.optionFigures ? "sm:grid-cols-2" : ""}`}>
+            <div className={`grid gap-2.5 hyphens-auto ${q.optionFigures ? "sm:grid-cols-2" : ""}`}>
               {q.options.map((option, i) => {
                 const isChosen = chosen === i;
                 const isAnswer = q.correct.includes(i);
@@ -289,17 +290,18 @@ export function QuestionCard({
         ) : null}
       </div>
 
-      <footer className="flex items-center justify-between gap-2 border-t border-line px-3 py-2.5 sm:px-5">
+      <footer className="flex items-center justify-between gap-1 border-t border-line px-2 py-2.5 sm:gap-2 sm:px-5">
         <button
           type="button"
           onClick={() => prevNumber !== null && onNavigate(prevNumber)}
           disabled={prevNumber === null}
-          className={buttonClass("ghost", "sm")}
+          className={buttonClass("ghost", "nav")}
         >
           <ArrowLeftIcon size={16} aria-hidden />
-          Предыдущий
+          <span className="sm:hidden">Назад</span>
+          <span className="hidden sm:inline">Предыдущий</span>
         </button>
-        <Link href={notesHref} className={buttonClass("ghost", "sm")}>
+        <Link href={notesHref} className={buttonClass("ghost", "nav")}>
           <BookOpenTextIcon size={16} aria-hidden />
           Теория
         </Link>
@@ -307,9 +309,10 @@ export function QuestionCard({
           type="button"
           onClick={() => nextNumber !== null && onNavigate(nextNumber)}
           disabled={nextNumber === null}
-          className={buttonClass("ghost", "sm")}
+          className={buttonClass("ghost", "nav")}
         >
-          Следующий
+          <span className="sm:hidden">Далее</span>
+          <span className="hidden sm:inline">Следующий</span>
           <ArrowRightIcon size={16} aria-hidden />
         </button>
       </footer>
@@ -321,7 +324,7 @@ function SourceBadge({ q }: { q: Question }) {
   if (q.source === "original") {
     return (
       <span
-        className="inline-flex min-h-7 items-center gap-1.5 rounded-full border border-accent/35 bg-accent-soft px-2.5 py-0.5 text-[0.8125rem] font-medium text-accent"
+        className="inline-flex min-h-7 items-center gap-1.5 rounded-[0.875rem] border border-accent/35 bg-accent-soft px-2.5 py-0.5 text-[0.8125rem] font-medium text-balance text-accent"
         title={q.origin ? originLabel(q.origin) : undefined}
       >
         <span aria-hidden className="size-1.5 rounded-full bg-current" />
@@ -330,7 +333,7 @@ function SourceBadge({ q }: { q: Question }) {
     );
   }
   return (
-    <span className="inline-flex min-h-7 items-center gap-1.5 rounded-full border border-info/35 bg-info-soft px-2.5 py-0.5 text-[0.8125rem] font-medium text-info">
+    <span className="inline-flex min-h-7 items-center gap-1.5 rounded-[0.875rem] border border-info/35 bg-info-soft px-2.5 py-0.5 text-[0.8125rem] font-medium text-balance text-info">
       <span aria-hidden className="size-1.5 rounded-sm bg-current" />
       Дополнительный вопрос — сгенерирован ИИ
     </span>
@@ -594,7 +597,7 @@ function Feedback({
         ) : null}
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-2.5">
+      <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
         {nextNumber !== null ? (
           <button type="button" onClick={onNext} className={buttonClass("primary")}>
             Следующий вопрос
@@ -603,9 +606,12 @@ function Feedback({
         ) : (
           <p className="flex h-11 items-center text-ink-2">Это последний вопрос в выборке.</p>
         )}
-        <Link href={notesHref} className={buttonClass("secondary")}>
-          <BookOpenTextIcon size={18} aria-hidden />
-          Теория: {subTitle.toLowerCase()}
+        <Link
+          href={notesHref}
+          className={buttonClass("secondary", "wrap")}
+        >
+          <BookOpenTextIcon size={18} aria-hidden className="shrink-0" />
+          <span className="min-w-0 text-balance">Теория: {lowerFirst(subTitle)}</span>
         </Link>
         <button type="button" onClick={onRetry} className={buttonClass("ghost")}>
           <ArrowCounterClockwiseIcon size={18} aria-hidden />

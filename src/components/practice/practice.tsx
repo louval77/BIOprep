@@ -254,7 +254,7 @@ function PracticeInner() {
             <XIcon size={20} aria-hidden />
           </button>
         </div>
-        <div data-nav-scroll className="max-h-[calc(85dvh-4rem)] overflow-y-auto px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">
+        <div data-nav-scroll className="relative max-h-[calc(85dvh-4rem)] overflow-y-auto px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">
           <Legend />
           <div className="mt-4">
             <Navigator

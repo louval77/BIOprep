@@ -34,14 +34,23 @@ export function applyIndexes(text: string): string {
     .replace(/\^\{([^{}]*)\}/g, "<sup>$1</sup>");
 }
 
+/** Подпись прокручиваемой области таблицы: «Таблица: столбец 1, столбец 2…» */
+function tableLabel(tableHtml: string): string {
+  const head = tableHtml.match(/<thead>([\s\S]*?)<\/thead>/)?.[1] ?? "";
+  const cells = [...head.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)]
+    .map((m) => m[1].replace(/<[^>]+>/g, "").trim())
+    .filter(Boolean);
+  const label = cells.length ? `Таблица: ${cells.join(", ")}` : "Таблица";
+  return label.replace(/"/g, "&quot;");
+}
+
 export function renderMarkdown(src: string): string {
   const html = marked.parse(applyIndexes(src), { async: false }) as string;
-  return html
-    .replace(
-      /<table>/g,
-      '<div class="table-wrap" role="region" aria-label="Таблица" tabindex="0"><table>',
-    )
-    .replace(/<\/table>/g, "</table></div>");
+  return html.replace(/<table>[\s\S]*?<\/table>/g, (table) => {
+    // Пустая ячейка заголовка (первый столбец с названиями строк) получает скрытую подпись
+    const filled = table.replace(/<th([^>]*)><\/th>/g, '<th$1><span class="sr-only">Признак</span></th>');
+    return `<div class="table-wrap" role="region" aria-label="${tableLabel(table)}" tabindex="0">${filled}</div>`;
+  });
 }
 
 /** Строчная разметка без абзацев: для заголовков, шагов схем и т. п. */

@@ -1,32 +1,41 @@
 import { renderInline } from "@/lib/markdown";
 
-/** Схема-последовательность: шаги с пояснениями, стрелки между шагами. */
+/**
+ * Схема-последовательность: пронумерованные шаги сверху вниз, соединённые линией.
+ * Вертикальная раскладка одинаково читается на любой ширине и не рвёт цепочку
+ * на переносах строк.
+ */
 export function Flow({ steps }: { steps: { title: string; note: string | null }[] }) {
   return (
-    <ol className="flex flex-col gap-0 sm:flex-row sm:flex-wrap sm:items-stretch" aria-label="Схема">
-      {steps.map((step, i) => (
-        <li key={i} className="flex flex-col sm:flex-row sm:items-center">
-          <div className="rounded-option border border-line bg-surface px-3.5 py-2.5 sm:min-w-[9rem] sm:max-w-[14rem]">
-            <p
-              className="text-[0.9375rem] font-semibold leading-snug text-ink"
-              dangerouslySetInnerHTML={{ __html: renderInline(step.title) }}
-            />
-            {step.note ? (
-              <p
-                className="mt-0.5 text-sm leading-snug text-ink-2"
-                dangerouslySetInnerHTML={{ __html: renderInline(step.note) }}
-              />
-            ) : null}
-          </div>
-          {i < steps.length - 1 ? (
-            <span aria-hidden className="flex h-6 items-center justify-center text-ink-3 sm:h-auto sm:w-7">
-              <svg width="14" height="14" viewBox="0 0 14 14" className="rotate-90 sm:rotate-0">
-                <path d="M2 7h9M7.5 3.5 11 7l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+    <ol className="rounded-card border border-line bg-surface px-4 py-4 sm:px-5" aria-label="Последовательность">
+      {steps.map((step, i) => {
+        const last = i === steps.length - 1;
+        return (
+          <li key={i} className="relative grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3">
+            {last ? null : (
+              <span aria-hidden className="absolute bottom-0 left-[0.875rem] top-7 w-px -translate-x-1/2 bg-line-strong" />
+            )}
+            <span
+              aria-hidden
+              className="relative flex size-7 items-center justify-center rounded-full border border-line-strong bg-surface-2 text-xs font-semibold tabular-nums text-ink-2"
+            >
+              {i + 1}
             </span>
-          ) : null}
-        </li>
-      ))}
+            <div className={last ? "pt-[0.2rem]" : "pb-4 pt-[0.2rem]"}>
+              <p
+                className="text-[0.9375rem] font-semibold leading-snug text-ink"
+                dangerouslySetInnerHTML={{ __html: renderInline(step.title) }}
+              />
+              {step.note ? (
+                <p
+                  className="mt-0.5 text-sm leading-snug text-ink-2"
+                  dangerouslySetInnerHTML={{ __html: renderInline(step.note) }}
+                />
+              ) : null}
+            </div>
+          </li>
+        );
+      })}
     </ol>
   );
 }

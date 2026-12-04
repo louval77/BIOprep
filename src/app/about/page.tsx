@@ -5,6 +5,7 @@ import { keyLabels, originLabel, sourceDocs } from "@/content/sources";
 import { topicById } from "@/content/topics";
 import type { IssueKind } from "@/content/types";
 import { plain } from "@/lib/inline";
+import { countLabel, plural, QUESTION_FORMS } from "@/lib/plural";
 
 export const metadata: Metadata = { title: "О материалах и проверке ответов" };
 
@@ -27,15 +28,17 @@ export default function AboutPage() {
         О материалах и проверке ответов
       </h1>
       <p className="mt-3 text-lg leading-relaxed text-ink-2">
-        В приложении {totals.questions} вопросов: {totals.original} оригинальных из предоставленных
-        файлов и {totals.generated} дополнительных, составленных ИИ по тем же темам.
+        В приложении {countLabel(totals.questions, QUESTION_FORMS)}: {totals.original}{" "}
+        {plural(totals.original, ["оригинальный", "оригинальных", "оригинальных"])} из предоставленных файлов и{" "}
+        {totals.generated} {plural(totals.generated, ["дополнительный", "дополнительных", "дополнительных"])},
+        составленных ИИ по тем же темам.
       </p>
 
       <section aria-labelledby="sources-title" className="mt-12">
         <h2 id="sources-title" className="text-xl font-semibold text-ink">
           Исходные файлы
         </h2>
-        <div className="mt-4 overflow-x-auto rounded-card border border-line bg-surface">
+        <div className="relative mt-4 overflow-x-auto rounded-card border border-line bg-surface">
           <table className="w-full min-w-[36rem] text-left text-[0.9375rem]">
             <thead className="border-b border-line bg-surface-2 text-sm text-ink-2">
               <tr>

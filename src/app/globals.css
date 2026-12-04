@@ -204,6 +204,21 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     scroll-padding-top: 5rem;
+    /* Нижняя панель вкладок и липкая кнопка «Проверить» не должны закрывать
+       элемент, к которому браузер прокручивает при переходе фокуса. */
+    scroll-padding-bottom: calc(8.5rem + env(safe-area-inset-bottom));
+  }
+
+  @media (min-width: 40rem) {
+    html {
+      scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (min-width: 48rem) {
+    html {
+      scroll-padding-bottom: 1rem;
+    }
   }
 
   body {
@@ -302,6 +317,8 @@
     text-underline-offset: 3px;
   }
   .prose-notes .table-wrap {
+    /* relative: скрытые подписи (sr-only) внутри таблицы не выходят за прокрутку */
+    position: relative;
     overflow-x: auto;
     border: 1px solid var(--line);
     border-radius: var(--radius-card);
@@ -318,7 +335,7 @@
     font-weight: 600;
     color: var(--ink);
     background: var(--surface-2);
-    white-space: nowrap;
+    text-wrap: balance;
   }
   .prose-notes th,
   .prose-notes td {

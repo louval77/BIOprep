@@ -210,14 +210,14 @@ export function FiltersBar({ filters, ranges, total, shown, onChange, onGoTo }: 
         <p aria-live="polite" className="flex items-center gap-1.5">
           <FunnelSimpleIcon size={16} aria-hidden />
           {active ? (
-            <>
+            <span>
               Показано <span className="font-medium tabular-nums text-ink">{shown}</span> из{" "}
               <span className="tabular-nums">{total}</span>
-            </>
+            </span>
           ) : (
-            <>
+            <span>
               Все вопросы: <span className="font-medium tabular-nums text-ink">{total}</span>
-            </>
+            </span>
           )}
         </p>
         {active ? (

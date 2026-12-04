@@ -4,6 +4,7 @@ import { HomeProgress } from "@/components/home/home-progress";
 import { getQuestionMeta } from "@/content/questions/meta";
 import { topicRanges, totals } from "@/content/questions";
 import { topics } from "@/content/topics";
+import { countLabel, plural, QUESTION_FORMS, TOPIC_FORMS } from "@/lib/plural";
 
 export default function HomePage() {
   const meta = getQuestionMeta();
@@ -22,8 +23,9 @@ export default function HomePage() {
           Подготовка к экзамену по биологии
         </h1>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-2">
-          {totals.questions} вопросов по {totals.topics} темам: {totals.original} из ваших тестов и{" "}
-          {totals.generated} дополнительных. К каждому ответу есть объяснение и ссылка на
+          {countLabel(totals.questions, QUESTION_FORMS)} по {totals.topics}{" "}
+          {plural(totals.topics, ["теме", "темам", "темам"])}: {totals.original} из ваших тестов и{" "}
+          {totals.generated} {plural(totals.generated, ["дополнительный", "дополнительных", "дополнительных"])}. К каждому ответу есть объяснение и ссылка на
           конспект.
         </p>
       </section>
@@ -33,7 +35,7 @@ export default function HomePage() {
           href="/notes"
           icon={<BookOpenTextIcon size={28} weight="duotone" aria-hidden />}
           title="Конспекты"
-          text={`${totals.topics} тем: определения, сравнительные таблицы, схемы, ключевые факты и частые ошибки.`}
+          text={`${countLabel(totals.topics, TOPIC_FORMS)}: определения, сравнительные таблицы, схемы, ключевые факты и частые ошибки.`}
           action="Открыть конспекты"
         />
         <EntryCard

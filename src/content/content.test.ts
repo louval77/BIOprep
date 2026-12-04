@@ -128,6 +128,19 @@ describe("вопросы", () => {
     }
   });
 
+  it("повторы из ohrana_11_ru.pdf отмечены у всех 40 вопросов ohrana_10_ru.pdf", () => {
+    // Уровни 2 и 3 файла 11 класса дословно повторяют уровни 1 и 3 файла 10 класса.
+    const pdf11Level = { 1: 2, 3: 3 } as const;
+    const problems: string[] = [];
+    for (const { q } of allInputs) {
+      const o = q.origin;
+      if (o?.doc !== "pdf10" || o.level === 2) continue;
+      const expected = `ohrana_11_ru.pdf, уровень ${pdf11Level[o.level]}, № ${o.num}`;
+      if (o.alsoIn !== expected) problems.push(`${q.id}: ожидается alsoIn «${expected}»`);
+    }
+    expect(problems).toEqual([]);
+  });
+
   it("в каждой теме есть оригинальные и дополнительные вопросы", () => {
     for (const range of topicRanges) {
       expect(range.original, `${range.topic}: нет оригинальных`).toBeGreaterThan(0);

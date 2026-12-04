@@ -48,16 +48,13 @@ export function Callout({
   const style = STYLES[type];
   const Icon = style.icon;
   return (
-    <aside
-      aria-label={style.label}
-      className={`rounded-card border px-4 py-3.5 sm:px-5 sm:py-4 ${style.box}`}
-    >
+    <div role="note" className={`rounded-card border px-4 py-3.5 sm:px-5 sm:py-4 ${style.box}`}>
       <p className={`flex items-center gap-2 text-sm font-semibold ${style.head}`}>
         <Icon size={18} weight="bold" aria-hidden />
         <span>{style.label}</span>
       </p>
       {title ? <p className="mt-1.5 font-semibold text-ink">{title}</p> : null}
       <div className="prose-notes mt-1.5 text-base" dangerouslySetInnerHTML={{ __html: html }} />
-    </aside>
+    </div>
   );
 }
