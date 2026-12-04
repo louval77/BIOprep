@@ -19,6 +19,7 @@ import { buttonClass } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { questionByNumber, questions, topicRangeById, topicRanges } from "@/content/questions";
 import { setLastPosition, useProgress } from "@/lib/progress";
+import { useMediaQuery } from "@/lib/use-media-query";
 import { FiltersBar } from "./filters-bar";
 import {
   buildList,
@@ -97,6 +98,14 @@ function PracticeInner() {
 
   const [focusToken, setFocusToken] = useState(0);
   const sheetRef = useRef<HTMLDialogElement>(null);
+  // Сетку номеров (сотни кнопок) рисуем только там, где её видно: в боковой панели
+  // на широком экране или в открытой шторке на узком. Иначе она рендерилась бы дважды.
+  const isWide = useMediaQuery("(min-width: 64rem)");
+  const [sheetOpen, setSheetOpen] = useState(false);
+
+  useEffect(() => {
+    if (isWide) sheetRef.current?.close();
+  }, [isWide]);
 
   // Адрес страницы всегда отражает фильтры и номер вопроса: им можно поделиться,
   // а после перезагрузки откроется тот же вопрос.
@@ -183,7 +192,10 @@ function PracticeInner() {
           <div className="mb-3 flex items-center justify-between gap-3 lg:hidden">
             <button
               type="button"
-              onClick={() => sheetRef.current?.showModal()}
+              onClick={() => {
+                setSheetOpen(true);
+                sheetRef.current?.showModal();
+              }}
               className={buttonClass("secondary", "md")}
             >
               <SquaresFourIcon size={18} aria-hidden />
@@ -214,31 +226,34 @@ function PracticeInner() {
           )}
         </div>
 
-        <aside aria-label="Навигация по вопросам" className="hidden lg:block">
-          <div
-            data-nav-scroll
-            className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-card border border-line bg-surface p-4"
-          >
-            <h2 className="text-[0.9375rem] font-semibold text-ink">Вопросы</h2>
-            <div className="mt-2">
-              <Legend />
+        {isWide ? (
+          <aside aria-label="Навигация по вопросам">
+            <div
+              data-nav-scroll
+              className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-card border border-line bg-surface p-4"
+            >
+              <h2 className="text-[0.9375rem] font-semibold text-ink">Вопросы</h2>
+              <div className="mt-2">
+                <Legend />
+              </div>
+              <div className="mt-4">
+                <Navigator
+                  list={list}
+                  currentId={current?.id ?? null}
+                  answers={answers}
+                  onSelect={navigate}
+                />
+              </div>
             </div>
-            <div className="mt-4">
-              <Navigator
-                list={list}
-                currentId={current?.id ?? null}
-                answers={answers}
-                onSelect={navigate}
-              />
-            </div>
-          </div>
-        </aside>
+          </aside>
+        ) : null}
       </div>
 
       <dialog
         ref={sheetRef}
         aria-label="Все вопросы"
         className="m-0 mt-auto max-h-[85dvh] w-full max-w-none rounded-t-[18px] border border-line bg-surface p-0 text-ink backdrop:bg-ink/40 open:animate-sheet lg:hidden"
+        onClose={() => setSheetOpen(false)}
         onClick={(e) => {
           if (e.target === e.currentTarget) e.currentTarget.close();
         }}
@@ -256,14 +271,16 @@ function PracticeInner() {
         </div>
         <div data-nav-scroll className="relative max-h-[calc(85dvh-4rem)] overflow-y-auto px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">
           <Legend />
-          <div className="mt-4">
-            <Navigator
-              list={list}
-              currentId={current?.id ?? null}
-              answers={answers}
-              onSelect={navigate}
-            />
-          </div>
+          {sheetOpen ? (
+            <div className="mt-4">
+              <Navigator
+                list={list}
+                currentId={current?.id ?? null}
+                answers={answers}
+                onSelect={navigate}
+              />
+            </div>
+          ) : null}
         </div>
       </dialog>
     </div>

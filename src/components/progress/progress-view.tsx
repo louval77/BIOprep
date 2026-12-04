@@ -14,10 +14,8 @@ import { browser } from "react-dom";
 import { buttonClass } from "@/components/ui/button";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { Skeleton } from "@/components/ui/skeleton";
-import { questions } from "@/content/questions";
 import { topicById } from "@/content/topics";
 import { TOPIC_IDS, type TopicId } from "@/content/types";
-import { plain } from "@/lib/inline";
 import {
   exportProgress,
   importProgress,
@@ -31,14 +29,23 @@ import {
   rankTopics,
   tally,
   tallyByTopic,
+  type QuestionMeta,
   type TopicTally,
 } from "@/lib/stats";
 import { ANSWER_FORMS, countLabel, plural, QUESTION_FORMS } from "@/lib/plural";
 
-export function ProgressView() {
+/**
+ * Вопрос в том виде, который нужен странице прогресса: номер, тема и текст без разметки.
+ * Список готовит сервер, поэтому весь банк вопросов с объяснениями сюда не загружается.
+ */
+export interface ProgressItem extends QuestionMeta {
+  text: string;
+}
+
+export function ProgressView({ items }: { items: ProgressItem[] }) {
   return (
     <Suspense fallback={<ProgressSkeleton />}>
-      <ProgressInner />
+      <ProgressInner items={items} />
     </Suspense>
   );
 }
@@ -58,19 +65,19 @@ type Confirm =
   | { kind: "topic"; topic: TopicId }
   | null;
 
-function ProgressInner() {
+function ProgressInner({ items }: { items: ProgressItem[] }) {
   use(browser("Прогресс хранится в localStorage этого браузера."));
   const progress = useProgress();
   const { answers } = progress;
-  const total = useMemo(() => tally(questions, answers), [answers]);
-  const byTopic = useMemo(() => tallyByTopic(TOPIC_IDS, questions, answers), [answers]);
+  const total = useMemo(() => tally(items, answers), [items, answers]);
+  const byTopic = useMemo(() => tallyByTopic(TOPIC_IDS, items, answers), [items, answers]);
   const { strongest, weakest } = useMemo(() => rankTopics(byTopic), [byTopic]);
   const mistakes = useMemo(
-    () => questions.filter((q) => answers[q.id] && !answers[q.id].ok),
-    [answers],
+    () => items.filter((q) => answers[q.id] && !answers[q.id].ok),
+    [items, answers],
   );
   const lastQuestion = progress.last.qid
-    ? questions.find((q) => q.id === progress.last.qid)
+    ? items.find((q) => q.id === progress.last.qid)
     : undefined;
 
   const [confirm, setConfirm] = useState<Confirm>(null);
@@ -248,7 +255,7 @@ function ProgressInner() {
                   >
                     <span className="w-10 shrink-0 font-semibold tabular-nums text-bad">{q.number}</span>
                     <span className="min-w-0">
-                      <span className="line-clamp-2 text-ink">{plain(q.q)}</span>
+                      <span className="line-clamp-2 text-ink">{q.text}</span>
                       <span className="mt-0.5 block text-sm text-ink-2">
                         {topicById.get(q.topic)!.short}, неверных попыток: {record.w}
                       </span>
@@ -270,13 +277,16 @@ function ProgressInner() {
 
       <ConfirmDialog
         confirm={confirm}
+        topicCount={
+          confirm?.kind === "topic" ? items.filter((q) => q.topic === confirm.topic).length : 0
+        }
         onCancel={() => setConfirm(null)}
         onConfirm={() => {
           if (confirm?.kind === "all") {
             resetAll();
             setMessage("Прогресс удалён.");
           } else if (confirm?.kind === "topic") {
-            resetQuestions(questions.filter((q) => q.topic === confirm.topic).map((q) => q.id));
+            resetQuestions(items.filter((q) => q.topic === confirm.topic).map((q) => q.id));
             setMessage(`Тема «${topicById.get(confirm.topic)!.short}» начата заново.`);
           }
           setConfirm(null);
@@ -429,10 +439,13 @@ function DataSection({
 
 function ConfirmDialog({
   confirm,
+  topicCount,
   onCancel,
   onConfirm,
 }: {
   confirm: Confirm;
+  /** Сколько вопросов в теме, которую предлагают начать заново */
+  topicCount: number;
   onCancel: () => void;
   onConfirm: () => void;
 }) {
@@ -451,8 +464,7 @@ function ConfirmDialog({
   }, []);
 
   const topicTitle = confirm?.kind === "topic" ? topicById.get(confirm.topic)!.title : "";
-  const count =
-    confirm?.kind === "topic" ? questions.filter((q) => q.topic === confirm.topic).length : 0;
+  const count = topicCount;
 
   return (
     <dialog

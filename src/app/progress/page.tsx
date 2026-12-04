@@ -1,7 +1,18 @@
 import type { Metadata } from "next";
-import { ProgressView } from "@/components/progress/progress-view";
+import { ProgressView, type ProgressItem } from "@/components/progress/progress-view";
+import { questions } from "@/content/questions";
+import { plain } from "@/lib/inline";
 
 export const metadata: Metadata = { title: "Прогресс и ошибки" };
+
+/** Странице прогресса нужны только номер, тема и текст вопроса, без объяснений. */
+const items: ProgressItem[] = questions.map(({ id, topic, number, source, q }) => ({
+  id,
+  topic,
+  number,
+  source,
+  text: plain(q),
+}));
 
 export default function ProgressPage() {
   return (
@@ -13,7 +24,7 @@ export default function ProgressPage() {
         Сколько решено, где ошибки и какие темы стоит повторить.
       </p>
       <div className="mt-8">
-        <ProgressView />
+        <ProgressView items={items} />
       </div>
     </div>
   );
