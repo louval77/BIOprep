@@ -1,0 +1,30 @@
+# Datasets — verified directly (2026-12-11)
+
+## Astana weather station (Civil Engineering)
+- GHCN-Daily station KZ000035188 "ASTANA" (WMO 35188), 51.1331N 71.3667E, 350 m. Inventory: TMAX 1900–2025, TMIN 1884–2025, PRCP 1881–2005, SNWD 1973–2025, TAVG 1881–2025.
+  - Downloaded https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_station/KZ000035188.csv.gz . Counted records/year: TMAX & TMIN essentially complete 1950–2005 (≈365/yr; 1955 TMAX 228; 1961 TMIN 328); FROM 2006 ON TMIN only ~34–67 days/yr and TMAX ~190–290 days/yr; TAVG complete through 2024 (2025 partial: 236). PRCP absent after 2005. SNWD sparse (0–144 days/yr). Few QC flags (I 27, O 7, G 3).
+  - Station list: https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-stations.txt ; inventory: .../ghcnd-inventory.txt . Open, no registration.
+- NOAA GSOD station 35188099999 "ASTANA INTERNATIONAL, KZ" (51.0222N 71.4669E, 355 m): yearly CSVs at https://www.ncei.noaa.gov/data/global-summary-of-the-day/access/{YEAR}/35188099999.csv . Checked 1995, 2010, 2015, 2020, 2024, 2025: ~355–366 days/yr with valid MIN and MAX (2025 partial, 236 days). Units °F. MIN_ATTRIBUTES "*" on most days after 2010 (≈300+/yr) = min derived from hourly/synoptic data, not explicit min report => may be biased warm for extremes (validity threat). Lowest daily MIN in checked years: 2010 −40.0°F (= −40°C); 2015 −34.6°F; 2020 −22.0°F. Open, no registration.
+  - Implication: for annual minimum air temperature after 2005, GSOD is the usable open source; GHCN TMIN 1950–2005 for the earlier normal; overlap 1995–2005 allows cross-check.
+
+## KW51 railway bridge monitoring (Leuven, Belgium) — Zenodo record 3745914
+- Title "Monitoring data for railway bridge KW51 in Leuven, Belgium, before, during, and after retrofitting", Maes & Lombaert, published 2020-04-10, DOI 10.5281/zenodo.3745914, access open, license CC BY-NC-SA 4.0. https://zenodo.org/records/3745914
+- 35 files, 45.6 GB total (monthly ambient_yyyymm.zip 1.4–4.3 GB; traindata), BUT trackedmodes.zip only 12.9 MB.
+- Downloaded trackedmodes.zip -> trackedmodes.mat (struct "modes"): sdn (11,328 time stamps, Oct 1 2018 – Jan 15 2020), f (11,328 × 14 natural frequencies, mean 0.51–6.89 Hz), xi (damping), m (mode shapes at 12 accelerometers), env (11,328 × 11): tBD31A (steel/deck temp, −3.0 to 37.9 °C, 12% NaN), rhBD31A, tVL (air temp from weather station, −7.5 to 41.3 °C), rhVL, vpVL, grVL (global radiation), drVL, dnrVL, raVL (rain), wsVL, wdVL. Missing-frequency fraction per mode 3–73% (modes 3, 6, 9 best tracked).
+- Quick check: only ~130 records with deck temperature < 0 °C for mode 6 — very limited sub-zero coverage (Leuven climate). Slope df/dT changes sign/magnitude below 0 °C for some modes but n is tiny.
+- readme: description in Maes & Lombaert, ASCE J. Bridge Eng. (then "submitted").
+- Zenodo search "KW51" (2026-12-11) shows MANY 2026 deposits on exactly temperature-compensation/damage detection using KW51: e.g., "How fast does a refitted temperature correction forget a lasting change? ..." (2026-10-06, record 23186468); "Missing modes and baseline adaptation: Quantifying loss of stiffness-change sensitivity ..." (2026-10-26, 23661322); "Does a digital shadow beat the clock? Time-aware evaluation of a normal-behaviour model ..." (2026-11-20, 24388560); "zero-shot time-series foundation models in bridge damage detection" (2026-10-03, 23125399); FE model of KW51 (2025-10-16, 17366772). => KW51 temperature-normalisation niche is crowded; a generic "temperature compensation on KW51" gap is weak.
+
+## Sleep-EDF Database Expanded (PhysioNet) — https://physionet.org/content/sleep-edfx/1.0.0/
+- 197 whole-night PSG recordings + hypnograms (R&K 1968, manually scored; stages W, R, 1, 2, 3, 4, M, ?). EEG Fpz-Cz and Pz-Oz at 100 Hz; horizontal EOG 100 Hz; chin EMG envelope 1 Hz; SC files often also oro-nasal respiration and rectal temperature (1 Hz).
+- SC (Sleep Cassette): 153 files, "1987-1991 study of age effects on sleep in healthy Caucasians aged 25-101, without any sleep-related medication"; two PSGs of ~20 h during two subsequent day-night periods at home. Subject info in headers + SC-subjects.xls.
+- ST (Sleep Telemetry): 44 files, 1994 temazepam vs placebo study, 22 subjects with mild difficulty falling asleep, in hospital.
+- Access policy: "Anyone can access the files"; license Open Data Commons Attribution v1.0. No registration.
+- I read the EDF headers of all 153 SC PSG files (first 256 bytes from https://physionet-open.s3.amazonaws.com/sleep-edfx/1.0.0/sleep-cassette/): 78 subjects; header gives sex and age (e.g., "Female_33yr") and real start dates (e.g., "Startdate 24-APR-1989"); years 1989 (102 files), 1990 (31), 1991 (20); months: Feb 1, Mar 18, Apr 16, May 25, Jun 20, Jul 25, Aug 4, Sep 18, Oct 12, Nov 14; NO December or January recordings.
+- Recording location: Netherlands (contact Bob Kemp; Leiden-area studies per refs) — latitude ≈52°N (Astana 51.1°N). [location inferred from references; page does not state city]
+
+## OpenNeuro ds004902 "A Resting-state EEG Dataset for Sleep Deprivation"
+- dataset_description.json: authors Xiang, Fan, Bai, Lv, Lei; License CC0; DOI 10.18112/openneuro.ds004902.v1.0.8. https://openneuro.org/datasets/ds004902
+- README: 71 participants; normal sleep (NS) and sleep deprivation (SD) sessions, order counterbalanced (participants.tsv: 41 NS->SD, 30 SD->NS); data collected March 2019 – Dec 2020; Southwest University, Chongqing.
+- participants.tsv: age 17–23 (mean 20), 37 M / 34 F. PVT summary: item1 = number of lapses, item2 = median RT, item3 = SD of RT. Non-missing: PVT NS 31, PVT SD 37; paired median RT n=30 (mean 317.8 ms NS vs 359.0 ms SD). KSS 33/33; SSS 38/37; PANAS; PSQI partially.
+- EEG: 61 channels, Brain Products, 500 Hz, reference FCz, 300 s per eyes-open and eyes-closed run, EEGLAB .set/.fdt, BIDS. Per-subject PVT behavioural files exist (e.g., sub-01/ses-2/beh/sub-01_ses-2_task-pvt_beh.tsv) — may allow more paired PVT data than the summary columns (UNVERIFIED for all subjects).
